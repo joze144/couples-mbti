@@ -5,11 +5,11 @@ import { useAppStore } from "../store/useAppStore";
 import { mbtiTypes } from '../data/mbtiTypes';
 
 const Dashboard: React.FC = () => {
-  const { user, partner, couple } = useAppStore();
+  const { currentUser, partner, couple } = useAppStore();
 
-  const hasPartner = partner?.mbtiType;
-  const userType = user?.mbtiType ? mbtiTypes[user.mbtiType] : null;
-  const partnerType = partner?.mbtiType ? mbtiTypes[partner.mbtiType] : null;
+  const hasPartner = partner?.assessment?.mbtiType;
+  const userType = currentUser?.assessment?.mbtiType ? mbtiTypes[currentUser.assessment.mbtiType] : null;
+  const partnerType = partner?.assessment?.mbtiType ? mbtiTypes[partner.assessment.mbtiType] : null;
 
   // Mock data for demonstration
   const recentActivities = [
@@ -62,7 +62,7 @@ const Dashboard: React.FC = () => {
           <div className="flex justify-between items-center mb-8">
             <div>
               <h1 className="text-3xl font-bold text-gray-800">
-                Welcome back, {user?.name || 'there'}!
+                Welcome back, {currentUser?.name || 'there'}!
               </h1>
               <p className="text-gray-600 mt-1">
                 {hasPartner 
@@ -86,9 +86,9 @@ const Dashboard: React.FC = () => {
                 <div className="flex items-center gap-6">
                   <div className="text-center">
                     <div className="bg-gradient-to-r from-rose-500 to-pink-600 text-white text-2xl font-bold rounded-xl p-4 mb-2">
-                      {user?.mbtiType || '??'}
+                      {currentUser?.assessment?.mbtiType || '??'}
                     </div>
-                    <p className="text-sm font-medium text-gray-700">{user?.name}</p>
+                    <p className="text-sm font-medium text-gray-700">{currentUser?.name}</p>
                     <p className="text-xs text-gray-500">{userType?.name}</p>
                   </div>
                   
@@ -98,7 +98,7 @@ const Dashboard: React.FC = () => {
                   
                   <div className="text-center">
                     <div className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-2xl font-bold rounded-xl p-4 mb-2">
-                      {partner?.mbtiType || '??'}
+                      {partner?.assessment?.mbtiType || '??'}
                     </div>
                     <p className="text-sm font-medium text-gray-700">{partner?.name}</p>
                     <p className="text-xs text-gray-500">{partnerType?.name}</p>

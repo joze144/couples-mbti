@@ -6,22 +6,22 @@ import { relationshipQuestions } from '../data/questions';
 
 const Assessment: React.FC = () => {
   const navigate = useNavigate();
-  const { user, setUser, addAssessmentAnswer } = useAppStore();
+  const { currentUser, setCurrentUser, updateAssessmentAnswer } = useAppStore();
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [isCompleted, setIsCompleted] = useState(false);
 
   useEffect(() => {
     // If user hasn't provided basic info, redirect to invite page
-    if (!user?.name) {
+    if (!currentUser?.name) {
       navigate('/invite');
     }
-  }, [user, navigate]);
+  }, [currentUser, navigate]);
 
   const handleAnswer = (value: number) => {
     const newAnswers = { ...answers, [currentQuestion]: value };
     setAnswers(newAnswers);
-    addAssessmentAnswer(currentQuestion, value);
+    updateAssessmentAnswer(currentQuestion, value);
 
     // Auto-advance to next question after a short delay
     setTimeout(() => {
@@ -38,12 +38,15 @@ const Assessment: React.FC = () => {
     const mbtiType = calculateMBTIType(finalAnswers);
     
     // Update user with results
-    if (user) {
-      setUser({
-        ...user,
-        mbtiType,
-        assessmentCompleted: true
-      });
+    if (currentUser) {
+       setCurrentUser({
+          ...currentUser,
+          assessment: {
+            ...currentUser.assessment,
+            mbtiType,
+            completed: true
+          }
+        });
     }
     
     setIsCompleted(true);
@@ -120,7 +123,7 @@ const Assessment: React.FC = () => {
     );
   }
 
-  if (!user) {
+  if (!currentUser) {
     return null; // Will redirect via useEffect
   }
 

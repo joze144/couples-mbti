@@ -4,9 +4,9 @@ import { Heart, Mail, Copy, Share2, ArrowLeft, CheckCircle } from 'lucide-react'
 import { useAppStore } from '../store/useAppStore';
 
 const Invite: React.FC = () => {
-  const { user, setUser } = useAppStore();
-  const [name, setName] = useState(user?.name || '');
-  const [email, setEmail] = useState(user?.email || '');
+  const { currentUser, setCurrentUser, generateInvitationCode, invitationCode, setInvitationCode } = useAppStore();
+  const [name, setName] = useState(currentUser?.name || '');
+  const [email, setEmail] = useState(currentUser?.email || '');
   const [partnerEmail, setPartnerEmail] = useState('');
   const [inviteLink, setInviteLink] = useState('');
   const [copied, setCopied] = useState(false);
@@ -16,13 +16,11 @@ const Invite: React.FC = () => {
     e.preventDefault();
     
     // Save user info
-    setUser({
-      id: Date.now().toString(),
-      name,
-      email,
-      mbtiType: null,
-      assessmentCompleted: false
-    });
+    setCurrentUser({
+        id: Date.now().toString(),
+        name,
+        email
+      });
     
     // Generate invite link (in real app, this would be from backend)
     const inviteId = Math.random().toString(36).substring(2, 15);

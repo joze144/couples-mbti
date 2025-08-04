@@ -6,27 +6,27 @@ import { mbtiTypes } from '../data/mbtiTypes';
 
 const Results: React.FC = () => {
   const navigate = useNavigate();
-  const { user, partner } = useAppStore();
+  const { currentUser, partner, setPartner } = useAppStore();
 
   React.useEffect(() => {
-    if (!user?.mbtiType) {
+    if (!currentUser?.assessment?.mbtiType) {
       navigate('/assessment');
     }
-  }, [user, navigate]);
+  }, [currentUser, navigate]);
 
-  if (!user?.mbtiType) {
+  if (!currentUser?.assessment?.mbtiType) {
     return null;
   }
 
-  const userType = mbtiTypes[user.mbtiType];
-  const hasPartner = partner?.mbtiType;
+  const userType = mbtiTypes[currentUser.assessment.mbtiType];
+  const hasPartner = partner?.assessment?.mbtiType;
 
   const shareResults = async () => {
     if (navigator.share) {
       try {
         await navigator.share({
           title: 'My MBTI Results',
-          text: `I'm a ${userType.name} (${user.mbtiType})! Check out my personality insights.`,
+          text: `I'm a ${userType.name} (${currentUser.assessment.mbtiType})! Check out my personality insights.`,
           url: window.location.href,
         });
       } catch (err) {
@@ -56,7 +56,7 @@ const Results: React.FC = () => {
           <div className="bg-white rounded-3xl shadow-xl p-8 mb-8">
             <div className="text-center mb-8">
               <div className="bg-gradient-to-r from-rose-500 to-purple-600 text-white text-6xl font-bold rounded-2xl p-6 w-fit mx-auto mb-4">
-                {user.mbtiType}
+                {currentUser.assessment.mbtiType}
               </div>
               <h2 className="text-3xl font-bold text-gray-800 mb-2">
                 {userType.name}

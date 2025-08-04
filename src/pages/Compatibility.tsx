@@ -6,22 +6,35 @@ import { mbtiTypes, getCompatibilityScore, getRelationshipInsights } from '../da
 
 const Compatibility: React.FC = () => {
   const navigate = useNavigate();
-  const { user, partner } = useAppStore();
+  const { currentUser, partner, couple } = useAppStore();
 
   React.useEffect(() => {
-    if (!user?.mbtiType || !partner?.mbtiType) {
+    if (!currentUser || !partner) {
       navigate('/results');
     }
-  }, [user, partner, navigate]);
+  }, [currentUser, partner, navigate]);
 
-  if (!user?.mbtiType || !partner?.mbtiType) {
+  if (!currentUser || !partner) {
     return null;
   }
 
-  const userType = mbtiTypes[user.mbtiType];
-  const partnerType = mbtiTypes[partner.mbtiType];
-  const compatibilityScore = getCompatibilityScore(user.mbtiType, partner.mbtiType);
-  const insights = getRelationshipInsights(user.mbtiType, partner.mbtiType);
+  const userType = currentUser.assessment?.mbtiType ? mbtiTypes[currentUser.assessment.mbtiType] : null;
+  const partnerType = partner.assessment?.mbtiType ? mbtiTypes[partner.assessment.mbtiType] : null;
+  // Simple compatibility calculation based on type similarity
+  const getCompatibilityScore = (type1: string, type2: string) => {
+    if (!type1 || !type2) return 50;
+    const matches = type1.split('').filter((char, i) => char === type2[i]).length;
+    return Math.round(25 + (matches * 18.75)); // 25-100% range
+  };
+
+  const getRelationshipInsights = (type1: string, type2: string) => ({
+     strengths: ['Strong emotional connection', 'Shared values and goals', 'Complementary skills'],
+     challenges: ['Different communication styles', 'Varying energy levels', 'Decision-making approaches'],
+     communicationTips: ['Practice active listening', 'Express needs clearly', 'Respect differences']
+   });
+
+  const compatibility = getCompatibilityScore(currentUser.assessment?.mbtiType || '', partner.assessment?.mbtiType || '');
+  const insights = getRelationshipInsights(currentUser.assessment?.mbtiType || '', partner.assessment?.mbtiType || '');
 
   const getScoreColor = (score: number) => {
     if (score >= 90) return 'from-green-500 to-emerald-600';
@@ -58,21 +71,21 @@ const Compatibility: React.FC = () => {
               Your Relationship Compatibility
             </h1>
             <p className="text-xl text-gray-600">
-              Discover how {user.name} and {partner.name} complement each other
+              Discover how {currentUser.name} and {partner.name} complement each other
             </p>
           </div>
 
           {/* Compatibility Score */}
           <div className="bg-white rounded-3xl shadow-xl p-8 mb-8">
             <div className="text-center mb-8">
-              <div className={`bg-gradient-to-r ${getScoreColor(compatibilityScore)} text-white text-6xl font-bold rounded-2xl p-6 w-fit mx-auto mb-4`}>
-                {compatibilityScore}%
+              <div className={`bg-gradient-to-r ${getScoreColor(compatibility)} text-white text-6xl font-bold rounded-2xl p-6 w-fit mx-auto mb-4`}>
+                {compatibility}%
               </div>
-              <h2 className="text-3xl font-bold text-gray-800 mb-2">
-                {getScoreDescription(compatibilityScore)}
-              </h2>
+              <p className="text-xl text-gray-600">
+                 {getScoreDescription(compatibility)}
+               </p>
               <p className="text-lg text-gray-600">
-                Based on your personality types: {user.mbtiType} & {partner.mbtiType}
+                Based on your personality types: {currentUser.assessment?.mbtiType} & {partner.assessment?.mbtiType}
               </p>
             </div>
 
@@ -80,20 +93,20 @@ const Compatibility: React.FC = () => {
             <div className="grid md:grid-cols-2 gap-8">
               <div className="text-center">
                 <div className="bg-gradient-to-r from-rose-500 to-pink-600 text-white text-3xl font-bold rounded-xl p-4 mb-4">
-                  {user.mbtiType}
+                  {currentUser.assessment?.mbtiType}
                 </div>
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">{user.name}</h3>
-                <p className="text-gray-600 font-medium mb-2">{userType.name}</p>
-                <p className="text-sm text-gray-500">{userType.relationshipStyle}</p>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">{currentUser.name}</h3>
+                <p className="text-gray-600 font-medium mb-2">{userType?.name}</p>
+                 <p className="text-sm text-gray-500">{userType?.relationshipStyle}</p>
               </div>
               
               <div className="text-center">
                 <div className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-3xl font-bold rounded-xl p-4 mb-4">
-                  {partner.mbtiType}
+                  {partner.assessment?.mbtiType}
                 </div>
                 <h3 className="text-xl font-semibold text-gray-800 mb-2">{partner.name}</h3>
-                <p className="text-gray-600 font-medium mb-2">{partnerType.name}</p>
-                <p className="text-sm text-gray-500">{partnerType.relationshipStyle}</p>
+                <p className="text-gray-600 font-medium mb-2">{partnerType?.name}</p>
+                 <p className="text-sm text-gray-500">{partnerType?.relationshipStyle}</p>
               </div>
             </div>
           </div>
@@ -166,12 +179,12 @@ const Compatibility: React.FC = () => {
             
             <div className="grid md:grid-cols-2 gap-8">
               <div>
-                <h4 className="font-semibold text-gray-800 mb-3">{user.name}'s Style:</h4>
-                <p className="text-gray-600 mb-4">{userType.communicationStyle}</p>
-                <div className="space-y-2">
-                  <h5 className="font-medium text-gray-700">Love Languages:</h5>
-                  <div className="flex flex-wrap gap-2">
-                    {userType.loveLanguage.map((language, index) => (
+                <h4 className="font-semibold text-gray-800 mb-3">{currentUser.name}'s Style:</h4>
+                <p className="text-gray-600 mb-4">{userType?.communicationStyle}</p>
+                 <div className="space-y-2">
+                   <h5 className="font-medium text-gray-700">Love Languages:</h5>
+                   <div className="flex flex-wrap gap-2">
+                     {userType?.loveLanguage?.map((language, index) => (
                       <span key={index} className="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-sm">
                         {language}
                       </span>
@@ -182,11 +195,11 @@ const Compatibility: React.FC = () => {
               
               <div>
                 <h4 className="font-semibold text-gray-800 mb-3">{partner.name}'s Style:</h4>
-                <p className="text-gray-600 mb-4">{partnerType.communicationStyle}</p>
-                <div className="space-y-2">
-                  <h5 className="font-medium text-gray-700">Love Languages:</h5>
-                  <div className="flex flex-wrap gap-2">
-                    {partnerType.loveLanguage.map((language, index) => (
+                <p className="text-gray-600 mb-4">{partnerType?.communicationStyle}</p>
+                 <div className="space-y-2">
+                   <h5 className="font-medium text-gray-700">Love Languages:</h5>
+                   <div className="flex flex-wrap gap-2">
+                     {partnerType?.loveLanguage?.map((language, index) => (
                       <span key={index} className="bg-purple-50 text-purple-700 px-3 py-1 rounded-full text-sm">
                         {language}
                       </span>
